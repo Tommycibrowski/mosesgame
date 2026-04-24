@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moses vs Pharaoh — Exodus Battle</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Crimson+Pro:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#f0c030;--gold2:#c8a000;--sand:#f8e878;--deep:#181010;
+  --red:#e82010;--blue:#3090f0;--green:#38c838;
+  --hp-green:#58d858;--hp-yellow:#f8c800;--hp-red:#f02020;
+  --white:#f8f8e8;--gray:#b8b090;
+  --box-bg:#e8e0b0;--box-border:#806830;--box-dark:#503810;
+  --screen-bg:#182830;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0a0808;font-family:'Press Start 2P',monospace;color:var(--white);min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+
+/* ── TITLE ── */
+#title-screen{min-height:100vh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;text-align:center;position:relative;overflow:hidden;}
+#title-screen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(240,192,48,.12) 0%,transparent 60%);pointer-events:none;}
+.title-logo{font-size:clamp(.9rem,2.5vw,1.5rem);color:var(--gold);text-shadow:4px 4px 0 var(--gold2),0 0 40px rgba(240,192,48,.5);line-height:1.7;margin-bottom:.5rem;animation:titlePulse 2s ease-in-out infinite alternate;}
+@keyframes titlePulse{from{text-shadow:4px 4px 0 var(--gold2),0 0 20px rgba(240,192,48,.4);}to{text-shadow:4px 4px 0 var(--gold2),0 0 60px rgba(240,192,48,.9);}}
+.title-sub{font-size:clamp(.42rem,1.2vw,.6rem);color:var(--sand);letter-spacing:.15em;margin-bottom:1.5rem;}
+.title-art{display:flex;gap:2.5rem;align-items:flex-end;justify-content:center;margin:1rem 0 1.5rem;}
+.title-btn{font-family:'Press Start 2P',monospace;font-size:clamp(.48rem,1.3vw,.65rem);background:var(--gold);color:var(--deep);border:4px solid var(--gold2);padding:.85rem 1.8rem;cursor:pointer;letter-spacing:.1em;box-shadow:4px 4px 0 var(--gold2);transition:transform .1s,box-shadow .1s;margin-bottom:1rem;}
+.title-btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--gold2);}
+.title-btn:active{transform:translate(4px,4px);box-shadow:none;}
+.press-start{font-size:.48rem;color:var(--gray);animation:blink 1.2s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+
+/* ── TRAVEL SCREEN ── */
+#travel-screen{display:none;width:100%;max-width:760px;padding:.75rem;flex-direction:column;}
+.travel-scene{width:100%;aspect-ratio:16/9;max-height:300px;position:relative;overflow:hidden;border:4px solid #304858;}
+.travel-box{background:var(--box-bg);border:4px solid var(--box-border);box-shadow:4px 4px 0 var(--box-dark);padding:12px 16px;}
+.travel-title{font-size:clamp(.5rem,1.3vw,.65rem);color:var(--box-dark);margin-bottom:.6rem;}
+.travel-story{font-family:'Crimson Pro',Georgia,serif;font-size:clamp(.85rem,2vw,1rem);color:var(--box-dark);line-height:1.8;margin-bottom:.8rem;}
+.travel-fact{background:#101820;border:2px solid #304050;padding:.6rem .8rem;margin-bottom:.8rem;}
+.travel-fact-label{font-size:.32rem;color:var(--blue);margin-bottom:.3rem;letter-spacing:.12em;}
+.travel-fact-text{font-family:'Crimson Pro',serif;font-size:.82rem;color:#a0c8d8;line-height:1.6;}
+
+/* ── GAME SCREEN ── */
+#game-screen{display:none;width:100%;max-width:760px;padding:.75rem;flex-direction:column;}
+.status-bar{background:#100808;border:3px solid #302020;padding:5px 12px;display:flex;justify-content:space-between;align-items:center;font-size:.36rem;color:var(--gold);width:100%;}
+
+/* Battle scene */
+.battle-scene{width:100%;aspect-ratio:16/9;max-height:320px;background:var(--screen-bg);border:4px solid #304858;position:relative;overflow:hidden;flex-shrink:0;}
+.battle-scene::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#102030 0%,#1a3850 45%,#304060 45.1%,#182828 100%);}
+.ground{position:absolute;bottom:0;left:0;right:0;height:38%;background:linear-gradient(180deg,#806830 0%,#604820 40%,#402810 100%);}
+.ground::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:#c8a040;}
+.px-star{position:absolute;width:3px;height:3px;background:#fff;}
+
+/* HP Boxes */
+.hp-box{position:absolute;background:var(--box-bg);border:3px solid var(--box-border);box-shadow:3px 3px 0 var(--box-dark);padding:5px 9px 7px;min-width:170px;}
+.hp-name{font-size:.42rem;color:var(--box-dark);margin-bottom:3px;}
+.hp-label{font-size:.36rem;color:var(--box-dark);margin-bottom:3px;}
+.hp-track{width:100%;height:7px;background:#8a7040;border:1px solid var(--box-dark);overflow:hidden;}
+.hp-fill{height:100%;transition:width .6s ease,background-color .4s;background:var(--hp-green);}
+.hp-nums{font-size:.36rem;color:var(--box-dark);text-align:right;margin-top:2px;}
+.enemy-hpbox{top:8px;left:8px;}
+.player-hpbox{bottom:42%;right:8px;}
+
+/* Sprites */
+.sprite{position:absolute;bottom:38%;image-rendering:pixelated;}
+.sprite-enemy{left:8%;}
+.sprite-player{right:12%;}
+
+/* Animations */
+@keyframes shakeL{0%,100%{transform:translateX(0);}20%{transform:translateX(-14px);}40%{transform:translateX(9px);}60%{transform:translateX(-6px);}80%{transform:translateX(3px);}}
+@keyframes shakeR{0%,100%{transform:translateX(0);}20%{transform:translateX(14px);}40%{transform:translateX(-9px);}60%{transform:translateX(6px);}80%{transform:translateX(-3px);}}
+@keyframes atkL{0%,100%{transform:translateX(0);}35%{transform:translateX(55px);}}
+@keyframes atkR{0%,100%{transform:translateX(0);}35%{transform:translateX(-55px);}}
+@keyframes faint{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(70px);}}
+@keyframes flash{0%,100%{filter:none;}50%{filter:brightness(12) saturate(0);}}
+.anim-shakeL{animation:shakeL .5s ease;}
+.anim-shakeR{animation:shakeR .5s ease;}
+.anim-atkL{animation:atkL .4s ease;}
+.anim-atkR{animation:atkR .4s ease;}
+.anim-faint{animation:faint .8s ease forwards;}
+.anim-flash{animation:flash .4s ease;}
+
+/* Hit particles */
+.hit-p{position:absolute;pointer-events:none;font-size:.48rem;animation:floatUp .9s ease forwards;z-index:20;}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-55px) scale(.5);}}
+
+/* Plague overlay */
+.plague-ov{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:10;transition:opacity .3s;}
+
+/* Dialogue */
+.dialogue-box{background:var(--box-bg);border:4px solid var(--box-border);box-shadow:4px 4px 0 var(--box-dark);padding:10px 14px;min-height:68px;}
+.dialogue-text{font-size:clamp(.4rem,1.1vw,.54rem);color:var(--box-dark);line-height:2;}
+.d-cursor{display:inline-block;width:7px;height:7px;background:var(--box-dark);margin-left:3px;animation:blink .8s step-end infinite;vertical-align:middle;}
+
+/* Move buttons */
+.actions-box{background:var(--box-bg);border:4px solid var(--box-border);border-top:none;box-shadow:4px 4px 0 var(--box-dark);display:grid;grid-template-columns:1fr 1fr;}
+.move-btn{font-family:'Press Start 2P',monospace;font-size:clamp(.33rem,.85vw,.46rem);background:var(--box-bg);color:var(--box-dark);border:none;border-right:2px solid var(--box-border);border-bottom:2px solid var(--box-border);padding:8px 7px;cursor:pointer;text-align:left;line-height:1.9;}
+.move-btn:nth-child(2n){border-right:none;}
+.move-btn:nth-child(3),.move-btn:nth-child(4){border-bottom:none;}
+.move-btn:hover{background:#d4c888;}
+.move-btn:active{background:#c0b060;}
+.move-btn:disabled{color:var(--gray);cursor:default;background:var(--box-bg);}
+.move-btn::before{content:'▶ ';opacity:0;font-size:.33rem;}
+.move-btn:hover::before{opacity:1;}
+.move-type{font-size:.28rem;padding:1px 4px;border-radius:2px;display:inline-block;margin-left:3px;}
+.type-divine{background:#f0c030;color:#503810;}
+.type-plague{background:#208030;color:#e8f8e8;}
+.type-sea{background:#3090f0;color:#e8f0ff;}
+.type-faith{background:#d060d0;color:#fff0ff;}
+.pp-text{font-size:.28rem;color:var(--gray);}
+
+/* ── QUESTION MODAL ── */
+#question-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:1rem;}
+.q-box{background:var(--box-bg);border:4px solid var(--box-border);box-shadow:6px 6px 0 var(--box-dark);padding:1.25rem 1.5rem;max-width:520px;width:100%;}
+.q-label{font-size:.38rem;color:var(--gold2);margin-bottom:.6rem;letter-spacing:.1em;}
+.q-text{font-family:'Crimson Pro',serif;font-size:1rem;color:var(--box-dark);line-height:1.7;margin-bottom:1rem;font-weight:400;}
+.q-choices{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.75rem;}
+.q-btn{font-family:'Press Start 2P',monospace;font-size:clamp(.32rem,.85vw,.44rem);background:var(--box-bg);color:var(--box-dark);border:3px solid var(--box-border);padding:.6rem .8rem;cursor:pointer;text-align:left;line-height:1.7;transition:background .15s;}
+.q-btn:hover{background:#d4c888;}
+.q-btn.correct{background:#a0e890;border-color:#306020;}
+.q-btn.wrong{background:#f0a0a0;border-color:#802020;}
+.q-result{font-size:.4rem;color:var(--box-dark);min-height:1.5em;margin-bottom:.5rem;}
+.q-dmg-bonus{font-size:.38rem;color:#306020;font-weight:bold;}
+.q-continue-btn{font-family:'Press Start 2P',monospace;font-size:.4rem;background:var(--gold);color:var(--deep);border:3px solid var(--gold2);padding:.5rem 1rem;cursor:pointer;display:none;}
+
+/* ── CHAPTER BANNER ── */
+.ch-banner{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .4s;flex-direction:column;gap:.75rem;}
+.ch-banner.show{opacity:1;pointer-events:all;}
+.banner-title{font-size:clamp(.6rem,1.8vw,.9rem);color:var(--gold);text-shadow:3px 3px 0 var(--gold2);text-align:center;}
+.banner-sub{font-size:clamp(.35rem,1vw,.48rem);color:var(--gray);text-align:center;}
+
+/* ── END SCREEN ── */
+#end-screen{display:none;min-height:100vh;width:100%;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;text-align:center;}
+.end-title{font-size:clamp(.7rem,2vw,1.1rem);color:var(--gold);text-shadow:3px 3px 0 var(--gold2);margin-bottom:1.5rem;line-height:1.8;white-space:pre-line;}
+.score-card{background:var(--box-bg);border:4px solid var(--box-border);box-shadow:4px 4px 0 var(--box-dark);padding:1.25rem 1.5rem;max-width:500px;width:100%;margin:0 auto 1.5rem;}
+.score-card h3{font-size:.48rem;color:var(--box-dark);margin-bottom:.75rem;border-bottom:2px solid var(--box-border);padding-bottom:.4rem;}
+.score-row{display:flex;justify-content:space-between;font-size:.38rem;color:var(--box-dark);margin-bottom:.4rem;line-height:1.8;}
+.score-total{font-size:.58rem;color:var(--box-dark);border-top:2px solid var(--box-border);padding-top:.6rem;margin-top:.4rem;text-align:right;}
+.fact-panel{background:#101820;border:3px solid #304050;padding:1rem 1.25rem;max-width:500px;width:100%;margin:0 auto 1.5rem;text-align:left;}
+.fact-panel h3{font-size:.36rem;color:var(--blue);margin-bottom:.6rem;letter-spacing:.1em;}
+.fact-item{font-family:'Crimson Pro',serif;font-size:.82rem;color:#a0c8d8;line-height:1.7;margin-bottom:.6rem;padding-left:.75rem;border-left:2px solid var(--blue);}
+</style>
+</head>
+<body>
+
+<!-- ══ TITLE ══ -->
+<div id="title-screen">
+  <div class="title-logo">MOSES<br>VS<br>PHARAOH</div>
+  <div class="title-sub">★ THE EXODUS BATTLE ★</div>
+  <div class="title-art" id="title-art"></div>
+  <button class="title-btn" onclick="startGame()">▶ START JOURNEY</button>
+  <div style="font-size:.36rem;color:var(--gray);max-width:380px;line-height:2.4;font-family:'Crimson Pro',serif;font-style:italic;margin-bottom:.75rem;">
+    Travel with Moses across Egypt! Answer Bible questions to deal bonus damage. Defeat Pharaoh in 4 epic battles!
+  </div>
+  <div class="press-start">— PRESS START —</div>
+</div>
+
+<!-- ══ TRAVEL SCREEN ══ -->
+<div id="travel-screen">
+  <div class="travel-scene" id="travel-canvas-wrap">
+    <canvas id="travel-canvas" style="width:100%;height:100%;image-rendering:pixelated;"></canvas>
+  </div>
+  <div class="travel-box">
+    <div class="travel-title" id="travel-title">THE JOURNEY BEGINS</div>
+    <div class="travel-story" id="travel-story"></div>
+    <div class="travel-fact">
+      <div class="travel-fact-label">📜 HISTORICAL FACT</div>
+      <div class="travel-fact-text" id="travel-fact"></div>
+    </div>
+    <button class="title-btn" id="travel-btn" onclick="travelContinue()" style="font-size:.45rem;padding:.7rem 1.4rem;">▶ CONTINUE</button>
+  </div>
+</div>
+
+<!-- ══ GAME SCREEN ══ -->
+<div id="game-screen">
+  <div class="status-bar">
+    <span id="status-chapter">CHAPTER 1</span>
+    <span>⚔ EXODUS</span>
+    <span id="status-score">SCORE: 0</span>
+  </div>
+  <div class="battle-scene" id="battle-scene">
+    <div id="px-stars"></div>
+    <div class="ground"></div>
+    <div class="plague-ov" id="plague-ov"></div>
+    <div class="hp-box enemy-hpbox">
+      <div class="hp-name" id="enemy-name">PHARAOH LV.40</div>
+      <div class="hp-label">HP</div>
+      <div class="hp-track"><div class="hp-fill" id="enemy-hp-fill" style="width:100%"></div></div>
+      <div class="hp-nums" id="enemy-hp-nums">80/80</div>
+    </div>
+    <canvas id="sprite-enemy" class="sprite sprite-enemy" width="100" height="120"></canvas>
+    <canvas id="sprite-player" class="sprite sprite-player" width="90" height="110"></canvas>
+    <div class="hp-box player-hpbox">
+      <div class="hp-name">MOSES LV.80</div>
+      <div class="hp-label">HP</div>
+      <div class="hp-track"><div class="hp-fill" id="player-hp-fill" style="width:100%"></div></div>
+      <div class="hp-nums" id="player-hp-nums">100/100</div>
+    </div>
+  </div>
+  <div class="dialogue-box">
+    <div class="dialogue-text" id="dialogue-text">What will MOSES do?<span class="d-cursor"></span></div>
+  </div>
+  <div class="actions-box" id="actions-box">
+    <button class="move-btn" id="move0" onclick="useMove(0)"></button>
+    <button class="move-btn" id="move1" onclick="useMove(1)"></button>
+    <button class="move-btn" id="move2" onclick="useMove(2)"></button>
+    <button class="move-btn" id="move3" onclick="useMove(3)"></button>
+  </div>
+</div>
+
+<!-- ══ QUESTION MODAL ══ -->
+<div id="question-modal">
+  <div class="q-box">
+    <div class="q-label">⚡ ANSWER CORRECTLY FOR BONUS DAMAGE!</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-choices" id="q-choices"></div>
+    <div class="q-result" id="q-result"></div>
+    <button class="q-continue-btn" id="q-continue" onclick="closeQuestion()">▶ ATTACK!</button>
+  </div>
+</div>
+
+<!-- ══ END SCREEN ══ -->
+<div id="end-screen">
+  <div class="end-title" id="end-title"></div>
+  <div class="score-card">
+    <h3>BATTLE RESULTS</h3>
+    <div id="score-rows"></div>
+    <div class="score-total" id="score-total"></div>
+  </div>
+  <div class="fact-panel">
+    <h3>📜 EXODUS HISTORY UNLOCKED</h3>
+    <div id="fact-list"></div>
+  </div>
+  <button class="title-btn" onclick="location.reload()">▶ PLAY AGAIN</button>
+</div>
+
+<!-- Banner -->
+<div class="ch-banner" id="ch-banner">
+  <div class="banner-title" id="banner-title"></div>
+  <div class="banner-sub" id="banner-sub"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   SPRITE DRAWING
+══════════════════════════════════════ */
+function drawPharaoh(canvas, hp, maxHp) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const ratio = hp/maxHp, hurt = ratio < 0.4, px = 3;
+  // Nemes headdress
+  ctx.fillStyle='#2040c0'; ctx.fillRect(px*3,px*5,px*4,px*13); ctx.fillRect(px*13,px*5,px*4,px*13);
+  ctx.fillStyle='#4060e0'; ctx.fillRect(px*5,px*1,px*10,px*6);
+  ctx.fillStyle='#f0c030'; ctx.fillRect(px*5,px*5,px*10,px*2);
+  // Uraeus
+  ctx.fillStyle='#e03020'; ctx.fillRect(px*9,0,px*2,px*3);
+  ctx.fillStyle='#f0c030'; ctx.fillRect(px*8,px*1,px*4,px*1);
+  // Face
+  ctx.fillStyle=hurt?'#c07050':'#d8a070'; ctx.fillRect(px*5,px*6,px*10,px*8);
+  // Kohl eyes
+  ctx.fillStyle='#101010'; ctx.fillRect(px*7,px*8,px*2,px*2); ctx.fillRect(px*11,px*8,px*2,px*2);
+  ctx.fillRect(px*6,px*9,px*2,px*1); ctx.fillRect(px*12,px*9,px*2,px*1);
+  // Mouth
+  ctx.fillStyle='#803020';
+  if(hurt){ctx.fillRect(px*8,px*12,px*4,px*1);ctx.fillRect(px*7,px*11,px*1,px*1);ctx.fillRect(px*12,px*11,px*1,px*1);}
+  else{ctx.fillRect(px*8,px*11,px*4,px*1);}
+  // Beard
+  ctx.fillStyle='#f0c030'; ctx.fillRect(px*8,px*13,px*4,px*5);
+  // Robe
+  ctx.fillStyle='#f0f0d0'; ctx.fillRect(px*4,px*17,px*12,px*14);
+  ctx.fillStyle='#f0c030'; ctx.fillRect(px*4,px*17,px*12,px*2); ctx.fillRect(px*4,px*27,px*12,px*2);
+  // Arms
+  ctx.fillStyle='#f0c030'; ctx.fillRect(px*2,px*19,px*2,px*10); ctx.fillRect(px*16,px*19,px*2,px*10);
+  ctx.fillStyle='#c02020'; ctx.fillRect(px*1,px*17,px*2,px*4); ctx.fillRect(px*17,px*17,px*2,px*4);
+  // Legs
+  ctx.fillStyle='#e0e0c0'; ctx.fillRect(px*5,px*31,px*4,px*5); ctx.fillRect(px*11,px*31,px*4,px*5);
+  ctx.fillStyle='#c0a030'; ctx.fillRect(px*4,px*35,px*6,px*2); ctx.fillRect(px*10,px*35,px*6,px*2);
+  if(hurt){ctx.fillStyle='rgba(220,50,0,.4)';ctx.fillRect(px*7,px*19,px*1,px*9);ctx.fillRect(px*13,px*18,px*1,px*7);}
+}
+
+function drawMoses(canvas, hp, maxHp) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const ratio = hp/maxHp, px = 3;
+  // Robe
+  ctx.fillStyle='#d0c890'; ctx.fillRect(px*2,px*15,px*11,px*15);
+  ctx.fillStyle='#b8aa70'; ctx.fillRect(px*2,px*15,px*2,px*15);
+  // Beard
+  ctx.fillStyle='#e8e8e8'; ctx.fillRect(px*3,px*12,px*6,px*6); ctx.fillRect(px*4,px*17,px*4,px*4);
+  // Face
+  ctx.fillStyle='#c89060'; ctx.fillRect(px*3,px*6,px*8,px*9);
+  // Eyes
+  ctx.fillStyle='#102040'; ctx.fillRect(px*4,px*8,px*2,px*2); ctx.fillRect(px*8,px*8,px*2,px*2);
+  // White brows
+  ctx.fillStyle='#e8e8e8'; ctx.fillRect(px*4,px*7,px*2,px*1); ctx.fillRect(px*8,px*7,px*2,px*1);
+  // Head wrap
+  ctx.fillStyle='#e0e0d8'; ctx.fillRect(px*2,px*4,px*10,px*4); ctx.fillRect(px*1,px*5,px*11,px*3);
+  // Arms
+  ctx.fillStyle='#c89060'; ctx.fillRect(px*0,px*16,px*3,px*7); ctx.fillRect(px*11,px*16,px*3,px*7);
+  // STAFF
+  ctx.fillStyle='#c8a040'; ctx.fillRect(px*13,px*3,px*2,px*28);
+  ctx.fillStyle='rgba(255,220,80,.35)'; ctx.fillRect(px*12,px*3,px*4,px*28);
+  ctx.fillStyle='#fff080'; ctx.fillRect(px*12,px*2,px*4,px*3);
+  ctx.fillStyle='rgba(255,240,100,.6)'; ctx.fillRect(px*11,px*1,px*6,px*5);
+  // Legs
+  ctx.fillStyle='#c0b070'; ctx.fillRect(px*3,px*29,px*3,px*6); ctx.fillRect(px*8,px*29,px*3,px*6);
+  ctx.fillStyle='#806020'; ctx.fillRect(px*2,px*34,px*4,px*2); ctx.fillRect(px*8,px*34,px*4,px*2);
+  if(ratio<0.4){ctx.fillStyle='rgba(200,100,50,.35)';ctx.fillRect(px*2,px*22,px*2,px*5);}
+}
+
+/* ══════════════════════════════════════
+   TRAVEL SCENE DRAWINGS
+══════════════════════════════════════ */
+function drawTravelScene(canvasEl, sceneId) {
+  const wrap = canvasEl.parentElement;
+  canvasEl.width = wrap.offsetWidth || 720;
+  canvasEl.height = wrap.offsetHeight || 300;
+  const ctx = canvasEl.getContext('2d');
+  const w = canvasEl.width, h = canvasEl.height;
+  ctx.clearRect(0,0,w,h);
+  const scenes = [drawSceneMidian, drawScenePalace, drawScenePlagues, drawScenePassover, drawSceneSea];
+  (scenes[sceneId] || drawSceneDesert)(ctx, w, h);
+}
+
+function skyGrad(ctx,w,h,t,b){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,t);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+
+function drawSceneMidian(ctx,w,h){
+  skyGrad(ctx,w,h,'#0a0300','#2a0c00');
+  // Moon
+  ctx.fillStyle='#f0e080';ctx.beginPath();ctx.arc(w*.8,h*.15,24,0,Math.PI*2);ctx.fill();
+  // Burning bush glow
+  const glow=ctx.createRadialGradient(w*.45,h*.55,5,w*.45,h*.55,90);
+  glow.addColorStop(0,'rgba(255,160,0,.8)');glow.addColorStop(1,'rgba(255,50,0,0)');
+  ctx.fillStyle=glow;ctx.fillRect(w*.2,h*.25,w*.5,h*.5);
+  // Bush
+  for(let i=0;i<14;i++){
+    const a=(i/14)*Math.PI*2,r=32+Math.sin(i)*10;
+    ctx.fillStyle=i%2?'#ff9900':'#ff5500';
+    ctx.beginPath();ctx.arc(w*.45+Math.cos(a)*r,h*.57+Math.sin(a)*r*.5,13,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='#ff2200';ctx.beginPath();ctx.arc(w*.45,h*.53,16,0,Math.PI*2);ctx.fill();
+  // Sand
+  ctx.fillStyle='#8a6820';ctx.fillRect(0,h*.72,w,h*.28);
+  ctx.fillStyle='#c8a040';ctx.fillRect(0,h*.72,w,5);
+  // Moses silhouette
+  ctx.fillStyle='#0a0500';
+  ctx.fillRect(w*.3,h*.55,6,55);
+  ctx.beginPath();ctx.arc(w*.28,h*.57,13,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(w*.24,h*.62,22,35);
+}
+
+function drawScenePalace(ctx,w,h){
+  skyGrad(ctx,w,h,'#0a0a00','#1a1800');
+  // Columns
+  for(let i=0;i<5;i++){
+    const x=w*.07+i*(w*.2);
+    const g=ctx.createLinearGradient(x-14,0,x+14,0);
+    g.addColorStop(0,'#b8960c');g.addColorStop(.5,'#e8c040');g.addColorStop(1,'#b8960c');
+    ctx.fillStyle=g;ctx.fillRect(x-13,10,26,h*.9);
+    ctx.fillStyle='#d0a828';ctx.fillRect(x-18,8,36,14);ctx.fillRect(x-18,h*.88,36,12);
+  }
+  const cg=ctx.createLinearGradient(0,0,0,30);
+  cg.addColorStop(0,'#5a4010');cg.addColorStop(1,'#3a2a08');
+  ctx.fillStyle=cg;ctx.fillRect(0,0,w,28);
+  // Pharaoh silhouette
+  ctx.fillStyle='#1a0e00';
+  ctx.beginPath();ctx.arc(w*.65,h*.35,20,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(w*.6,h*.43,30,60);
+  // Headdress
+  ctx.beginPath();ctx.moveTo(w*.65-18,h*.35);ctx.lineTo(w*.65-32,h*.35+55);
+  ctx.lineTo(w*.65-10,h*.35+52);ctx.lineTo(w*.65,h*.35-22);ctx.closePath();ctx.fill();
+  // Moses silhouette
+  ctx.fillStyle='#050302';
+  ctx.beginPath();ctx.arc(w*.3,h*.4,14,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(w*.27,h*.46,22,50);
+  ctx.fillRect(w*.21,h*.44,5,58);
+}
+
+function drawScenePlagues(ctx,w,h){
+  skyGrad(ctx,w,h,'#1a0000','#300800');
+  // Blood Nile
+  const rg=ctx.createLinearGradient(0,h*.5,0,h);
+  rg.addColorStop(0,'#8b0000');rg.addColorStop(.5,'#cc0000');rg.addColorStop(1,'#600000');
+  ctx.fillStyle=rg;
+  ctx.beginPath();ctx.moveTo(0,h*.52);ctx.bezierCurveTo(w*.3,h*.45,w*.7,h*.6,w,h*.5);
+  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+  // Frogs
+  for(let i=0;i<8;i++){
+    const fx=w*.05+i*w*.12,fy=h*.6+Math.sin(i)*20;
+    ctx.fillStyle='#208030';ctx.beginPath();ctx.ellipse(fx,fy,10,7,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#30a040';ctx.beginPath();ctx.arc(fx-5,fy-5,5,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(fx+5,fy-5,5,0,Math.PI*2);ctx.fill();
+  }
+  // Reeds
+  ctx.fillStyle='#3a2a00';
+  for(let i=0;i<8;i++){const x=w*.03+i*18;ctx.fillRect(x,h*.25,3,h*.4);ctx.beginPath();ctx.ellipse(x+1,h*.25,5,12,.2,0,Math.PI*2);ctx.fill();}
+  // Hail (white dots)
+  ctx.fillStyle='rgba(200,220,255,0.7)';
+  for(let i=0;i<20;i++){ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h*.5,3,0,Math.PI*2);ctx.fill();}
+}
+
+function drawScenePassover(ctx,w,h){
+  skyGrad(ctx,w,h,'#020002','#0a0408');
+  // Stars
+  ctx.fillStyle='rgba(255,255,180,.7)';
+  for(let i=0;i<40;i++){ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h*.55,1,0,Math.PI*2);ctx.fill();}
+  // Houses
+  for(let i=0;i<3;i++){
+    const hx=w*(.08+i*.3),hw=w*.22,hh=h*.35;
+    ctx.fillStyle='#3a2808';ctx.fillRect(hx,h*.52,hw,hh);
+    ctx.fillStyle='#2a1c04';
+    ctx.beginPath();ctx.moveTo(hx-4,h*.52);ctx.lineTo(hx+hw/2,h*.32);ctx.lineTo(hx+hw+4,h*.52);ctx.closePath();ctx.fill();
+    // Door
+    ctx.fillStyle='#1a0e02';ctx.fillRect(hx+hw/2-10,h*.65,20,32);
+    // Blood on doorpost
+    ctx.strokeStyle='rgba(180,0,0,.85)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(hx+hw/2-10,h*.67);ctx.lineTo(hx+hw/2+10,h*.67);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(hx+hw/2,h*.62);ctx.lineTo(hx+hw/2,h*.72);ctx.stroke();
+    // Candle glow
+    const cg=ctx.createRadialGradient(hx+18,h*.58,1,hx+18,h*.58,22);
+    cg.addColorStop(0,'rgba(255,200,60,.55)');cg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=cg;ctx.fillRect(hx+4,h*.5,40,28);
+  }
+  // Eerie cloud
+  ctx.fillStyle='rgba(60,0,0,.5)';ctx.beginPath();ctx.ellipse(w/2,h*.12,w*.55,35,0,0,Math.PI*2);ctx.fill();
+}
+
+function drawSceneSea(ctx,w,h){
+  skyGrad(ctx,w,h,'#0a1520','#1a2a40');
+  // Stars
+  ctx.fillStyle='rgba(255,255,200,.5)';
+  for(let i=0;i<25;i++){ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h*.45,1,0,Math.PI*2);ctx.fill();}
+  // Left wall of water
+  const lw=ctx.createLinearGradient(0,0,w*.3,0);
+  lw.addColorStop(0,'#1a4a6b');lw.addColorStop(1,'#2a6a9b');
+  ctx.fillStyle=lw;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*.3,0);ctx.lineTo(w*.28,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+  // Right wall
+  const rw=ctx.createLinearGradient(w*.7,0,w,0);
+  rw.addColorStop(0,'#2a6a9b');rw.addColorStop(1,'#1a4a6b');
+  ctx.fillStyle=rw;ctx.beginPath();ctx.moveTo(w*.7,0);ctx.lineTo(w,0);ctx.lineTo(w,h);ctx.lineTo(w*.72,h);ctx.closePath();ctx.fill();
+  // Seafloor path
+  const sf=ctx.createLinearGradient(w*.28,0,w*.72,0);
+  sf.addColorStop(0,'#8a6a1f');sf.addColorStop(.5,'#c9a84c');sf.addColorStop(1,'#8a6a1f');
+  ctx.fillStyle=sf;ctx.fillRect(w*.28,0,w*.44,h);
+  // Crowd
+  ctx.fillStyle='#1a0e00';
+  for(let i=0;i<18;i++){
+    const px2=w*.32+Math.random()*w*.35,py=h*.55+Math.random()*h*.35;
+    ctx.beginPath();ctx.arc(px2,py-12,5,0,Math.PI*2);ctx.fill();
+    ctx.fillRect(px2-4,py-9,9,18);
+  }
+  // Moses with staff
+  ctx.fillStyle='#0a0500';
+  ctx.fillRect(w*.45,h*.15,4,h*.75);
+  ctx.beginPath();ctx.arc(w*.47,h*.32,13,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(w*.43,h*.41,22,48);
+  // Light ray
+  const lr=ctx.createLinearGradient(w/2,0,w/2,h);
+  lr.addColorStop(0,'rgba(255,240,180,.14)');lr.addColorStop(1,'rgba(255,240,180,0)');
+  ctx.fillStyle=lr;ctx.fillRect(w*.28,0,w*.44,h);
+}
+
+function drawSceneDesert(ctx,w,h){
+  skyGrad(ctx,w,h,'#c87820','#f0a030');
+  // Sun
+  ctx.fillStyle='#fff0a0';ctx.beginPath();ctx.arc(w*.15,h*.2,26,0,Math.PI*2);ctx.fill();
+  // Dunes
+  for(let i=0;i<3;i++){
+    const dg=ctx.createLinearGradient(0,h*(.5+i*.07),0,h);
+    dg.addColorStop(0,i===0?'#c9a84c':i===1?'#b8960c':'#8a6a1f');
+    dg.addColorStop(1,'#6a4a00');
+    ctx.fillStyle=dg;
+    ctx.beginPath();ctx.moveTo(0,h*(.58+i*.07));
+    ctx.quadraticCurveTo(w*.25,h*(.42+i*.06),w*.5,h*(.55+i*.07));
+    ctx.quadraticCurveTo(w*.75,h*(.65+i*.07),w,h*(.52+i*.07));
+    ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+  }
+  // Pillar of fire
+  const pf=ctx.createLinearGradient(w*.72,0,w*.72,h*.6);
+  pf.addColorStop(0,'rgba(255,200,80,.9)');pf.addColorStop(1,'rgba(255,140,0,0)');
+  ctx.fillStyle=pf;ctx.beginPath();ctx.ellipse(w*.72,h*.28,18,85,0,0,Math.PI*2);ctx.fill();
+  // Crowd
+  ctx.fillStyle='#1a0e00';
+  for(let i=0;i<25;i++){
+    const px2=w*.15+Math.random()*w*.55,py=h*.72+Math.random()*h*.2;
+    ctx.beginPath();ctx.arc(px2,py-7,4,0,Math.PI*2);ctx.fill();
+    ctx.fillRect(px2-3,py-4,7,14);
+  }
+}
+
+/* ══════════════════════════════════════
+   GAME DATA
+══════════════════════════════════════ */
+const TRAVEL_SCENES = [
+  {
+    id:0, sceneImg:0,
+    title:"THE CALL — MIDIAN DESERT",
+    story:"Moses, once a prince of Egypt, has lived as a humble shepherd in Midian for 40 long years. One evening on Mount Horeb, a bush bursts into flame — but it does not burn up. The voice of God thunders from the fire: \"I have heard my people crying in Egypt. Moses — I am sending YOU to set them free.\"\n\nMoses is terrified and full of excuses. But God gives him signs: his staff turns into a serpent, his hand turns white as snow and heals. With his brother Aaron at his side, Moses turns back toward Egypt.",
+    fact:"Moses was 80 years old when called to lead the Exodus (Exodus 7:7). He had killed an Egyptian guard and fled Egypt 40 years earlier. The burning bush event on Mount Horeb is one of the most famous moments in the entire Bible.",
+    battle:0
+  },
+  {
+    id:1, sceneImg:1,
+    title:"THE PALACE — BEFORE PHARAOH",
+    story:"Moses and Aaron stand before the most powerful ruler on Earth — Pharaoh Ramesses II. The golden hall is enormous, lined with soldiers and statues of Egyptian gods.\n\nMoses delivers God's message: \"Let my people go!\" Pharaoh laughs. He does not know the God of Israel and refuses. To punish the Hebrews for Moses' audacity, he orders them to gather their own straw for bricks while keeping the same impossible quota.\n\nThe Hebrew slaves are furious at Moses. But Moses does not give up — God has said the plagues are coming.",
+    fact:"Pharaoh Ramesses II (1279-1213 BCE) is considered by many scholars to be the Pharaoh of the Exodus. He was one of Egypt's greatest rulers, famous for the Battle of Kadesh and for building the city of Pi-Ramesses — likely built by Hebrew slaves (Exodus 1:11).",
+    battle:1
+  },
+  {
+    id:2, sceneImg:2,
+    title:"THE PLAGUES — EGYPT SHAKES",
+    story:"God sends nine devastating plagues upon Egypt. The Nile turns to blood. Frogs swarm every home. Gnats and flies cover the land. Egyptian livestock dies. Boils break out on the people. Hail destroys the crops. Locusts eat what's left. Three days of total darkness fall — Egyptians cannot see each other or move.\n\nAfter each plague, Pharaoh begs Moses to stop it — and promises to let the Hebrews go. But every time the plague ends, he changes his mind. His heart is hardened. One final plague remains — the most terrible of all.",
+    fact:"Each plague targeted a specific Egyptian god: blood mocked Hapi (god of the Nile), darkness humiliated Ra (the sun god), and so on. The plagues showed that God was more powerful than all 2,000 Egyptian deities combined.",
+    battle:2
+  },
+  {
+    id:3, sceneImg:3,
+    title:"PASSOVER — THE FINAL NIGHT",
+    story:"God gives the Hebrews precise instructions. Every family must slaughter a lamb and paint its blood on their doorposts. They must eat the roasted lamb with bitter herbs and unleavened bread, dressed and ready to travel at a moment's notice.\n\nAt midnight, the Angel of Death passes through Egypt. Every firstborn son dies — from Pharaoh's own son to the prisoner's child. But every house with lamb's blood on the door is passed over. Egypt fills with wailing.\n\nPharaoh rises in the night, broken. \"GO,\" he commands Moses. \"Take your people, your animals — and go. Bless me too.\" The Hebrews march out by the hundreds of thousands.",
+    fact:"Passover (Pesach) has been celebrated by Jewish families for over 3,000 years — making it one of the oldest religious ceremonies in history. Jesus' Last Supper was a Passover meal, connecting this event to Christianity as well.",
+    battle:3
+  }
+];
+
+const CHAPTERS = [
+  {
+    id:0, chapter:"CHAPTER 1", title:"CONFRONTING PHARAOH", sub:"'Let my people go!'",
+    enemyName:"PHARAOH LV.40", enemyMaxHp:90,
+    taunt:"Who is the LORD that I should obey him? I do NOT know your God!",
+    moves:[
+      {name:"BURNING STAFF", type:"divine",power:20,pp:4,typeLabel:"DIVINE",desc:"The staff blessed at the Burning Bush strikes!"},
+      {name:"SERPENT STRIKE",type:"plague",power:22,pp:3,typeLabel:"PLAGUE",desc:"The staff becomes a great serpent!"},
+      {name:"CALL OF GOD",   type:"faith", power:18,pp:5,typeLabel:"FAITH", desc:"Divine light floods the throne room!"},
+      {name:"SHEPHERD'S CRY",type:"divine",power:15,pp:5,typeLabel:"DIVINE",desc:"40 years of patience unleashed as fury!"},
+    ],
+    eMoves:[
+      {name:"ROYAL DECREE",   power:14,desc:"Pharaoh commands more bricks — no straw given!"},
+      {name:"SOLDIER STRIKE", power:18,desc:"Egyptian soldiers advance on Moses!"},
+      {name:"GOLDEN WHIP",    power:16,desc:"The overseer cracks his whip across Moses!"},
+      {name:"SCORN OF GODS",  power:20,desc:"Pharaoh calls on Amun-Ra to strike Moses down!"},
+      {name:"IRON WILL",      power:12,desc:"Pharaoh's hardened heart sends a shockwave!"},
+      {name:"THRONE SLAM",    power:22,desc:"Pharaoh slams his golden crook — the palace shakes!"},
+    ],
+    questions:[
+      {q:"How old was Moses when God called him at the Burning Bush?",choices:["40 years old","60 years old","80 years old","100 years old"],ans:2},
+      {q:"What happened to Moses' staff when he threw it on the ground before Pharaoh?",choices:["It turned to gold","It became a serpent","It split in half","It caught fire"],ans:1},
+      {q:"What mountain did Moses first hear God's voice on?",choices:["Mount Olympus","Mount Sinai / Horeb","Mount Nebo","Mount Carmel"],ans:1},
+      {q:"Who spoke for Moses before Pharaoh because Moses was not a confident speaker?",choices:["Miriam","Joshua","Aaron","Caleb"],ans:2},
+    ]
+  },
+  {
+    id:1, chapter:"CHAPTER 2", title:"THE TEN PLAGUES", sub:"God vs the gods of Egypt",
+    enemyName:"PHARAOH LV.52", enemyMaxHp:110,
+    taunt:"My magicians can match any trick you have! Egypt will NEVER bow to your god!",
+    moves:[
+      {name:"NILE TURNS RED",  type:"plague",power:24,pp:3,typeLabel:"PLAGUE",desc:"The Nile turns to blood — fish die everywhere!"},
+      {name:"PLAGUE OF FROGS", type:"plague",power:20,pp:4,typeLabel:"PLAGUE",desc:"Millions of frogs invade every home in Egypt!"},
+      {name:"PLAGUE OF BOILS", type:"plague",power:28,pp:3,typeLabel:"PLAGUE",desc:"Painful boils erupt on every Egyptian!"},
+      {name:"HAIL AND FIRE",   type:"divine",power:26,pp:3,typeLabel:"DIVINE",desc:"God rains hail mixed with fire across Egypt!"},
+    ],
+    eMoves:[
+      {name:"HARDENED HEART",  power:14,desc:"Pharaoh's stubborn heart fires a dark blast!"},
+      {name:"MAGIC TRICKS",    power:18,desc:"Royal magicians mimic the plague — dark power!"},
+      {name:"BROKEN PROMISE",  power:22,desc:"Pharaoh breaks his vow — betrayal energy surges!"},
+      {name:"CHARIOT GUARD",   power:20,desc:"Elite guards rush in to protect the Pharaoh!"},
+      {name:"CURSE OF HAPI",   power:24,desc:"Pharaoh calls on Hapi, god of the Nile!"},
+      {name:"RA'S WRATH",      power:26,desc:"Pharaoh invokes Ra the sun god's burning power!"},
+      {name:"ANUBIS SHADOW",   power:19,desc:"The god of death looms over Moses!"},
+    ],
+    questions:[
+      {q:"How many plagues did God send on Egypt in total?",choices:["5","7","10","12"],ans:2},
+      {q:"Which Egyptian god did the plague of DARKNESS target?",choices:["Osiris","Ra the sun god","Anubis","Horus"],ans:1},
+      {q:"What did Moses turn the Nile River into?",choices:["Mud","Fire","Blood","Sand"],ans:2},
+      {q:"The plague of frogs came from where?",choices:["The desert","The sky","The Nile River","The palace"],ans:2},
+    ]
+  },
+  {
+    id:2, chapter:"CHAPTER 3", title:"THE PASSOVER NIGHT", sub:"The angel passes over",
+    enemyName:"PHARAOH LV.64", enemyMaxHp:130,
+    taunt:"The Hebrews will NEVER leave! I am a GOD — your plagues mean nothing!",
+    moves:[
+      {name:"PLAGUE: DARKNESS",type:"plague",power:26,pp:3,typeLabel:"PLAGUE",desc:"Three days of total darkness swallow Egypt!"},
+      {name:"PASSOVER LAMB",   type:"faith", power:30,pp:2,typeLabel:"FAITH", desc:"The lamb's blood shields the faithful — power surges!"},
+      {name:"ANGEL OF LORD",   type:"divine",power:36,pp:2,typeLabel:"DIVINE",desc:"The Angel of Death strikes the firstborn of Egypt!"},
+      {name:"BITTER HERBS",    type:"faith", power:20,pp:4,typeLabel:"FAITH", desc:"The memory of slavery fuels Moses with righteous fire!"},
+    ],
+    eMoves:[
+      {name:"ROYAL ARMY",     power:20,desc:"Egyptian soldiers surround the Hebrew quarter!"},
+      {name:"FALSE PROMISE",  power:16,desc:"Pharaoh promises freedom then snatches it back!"},
+      {name:"CURSE OF SETH",  power:24,desc:"Pharaoh calls on Seth, god of chaos!"},
+      {name:"IRON CHAINS",    power:22,desc:"Pharaoh swings invisible chains of bondage!"},
+      {name:"SPHINX ROAR",    power:28,desc:"The ancient power of the Sphinx shakes the earth!"},
+      {name:"BLOOD FURY",     power:26,desc:"Pharaoh rages with the anger of a wounded king!"},
+      {name:"DIVINE CLAIM",   power:30,desc:"Pharaoh screams 'I AM A GOD!' — dark energy explodes!"},
+    ],
+    questions:[
+      {q:"What did Hebrews paint on their doorposts to be protected on Passover night?",choices:["Gold paint","Lamb's blood","Water from the Nile","Olive oil"],ans:1},
+      {q:"What is the Hebrew word for Passover?",choices:["Shabbat","Pesach","Hanukkah","Sukkot"],ans:1},
+      {q:"What type of bread did the Hebrews eat on Passover night — and why?",choices:["Sourdough — it was their favorite","Unleavened bread — no time for it to rise","Sweet bread — to celebrate","Barley bread — wheat was cursed"],ans:1},
+      {q:"What did Moses tell the Hebrews to do on Passover night?",choices:["Hide underground","Stay inside, dressed and ready to leave","Fight the Egyptians","Pray at the temple"],ans:1},
+    ]
+  },
+  {
+    id:3, chapter:"CHAPTER 4", title:"PARTING THE RED SEA", sub:"The great miracle of the Exodus",
+    enemyName:"PHARAOH LV.78", enemyMaxHp:155,
+    taunt:"AFTER THEM! My 600 chariots will crush the Hebrews at the water's edge! They have NOWHERE to run!",
+    moves:[
+      {name:"PART THE WATERS", type:"sea",   power:38,pp:2,typeLabel:"SEA",   desc:"Moses raises his staff — THE SEA SPLITS OPEN!"},
+      {name:"PILLAR OF FIRE",  type:"divine",power:32,pp:3,typeLabel:"DIVINE",desc:"God's pillar of fire stands between Moses and the army!"},
+      {name:"EAST WIND BLAST", type:"sea",   power:28,pp:3,typeLabel:"SEA",   desc:"A mighty east wind drives back the raging waves!"},
+      {name:"SONG OF MIRIAM",  type:"faith", power:34,pp:2,typeLabel:"FAITH", desc:"Miriam leads the people in songs of praise — power flows!"},
+    ],
+    eMoves:[
+      {name:"CHARIOT CHARGE",  power:24,desc:"600 elite chariots thunder across the sand!"},
+      {name:"CLOSING WATERS",  power:28,desc:"The walls of water begin to close on the chariots!"},
+      {name:"FINAL PURSUIT",   power:32,desc:"Pharaoh himself leads the charge into the sea!"},
+      {name:"IRON CHARIOT",    power:26,desc:"An iron chariot's wheel locks — it fires dark energy!"},
+      {name:"SEA STORM",       power:22,desc:"The confused sea lashes out in all directions!"},
+      {name:"DIVINE CLAIM 2",  power:30,desc:"Pharaoh screams his last command to his gods!"},
+      {name:"DESPERATE FURY",  power:35,desc:"A cornered Pharaoh unleashes everything he has left!"},
+    ],
+    questions:[
+      {q:"What does 'Yam Suph' (the Hebrew name for the Red Sea) actually mean?",choices:["Sea of Blood","Sea of Reeds","Sea of God","Great Blue Sea"],ans:1},
+      {q:"How many of Pharaoh's best chariots chased the Hebrews to the sea?",choices:["100","300","600","1000"],ans:2},
+      {q:"What did God use to guide the Hebrews through the desert?",choices:["A great eagle","A pillar of cloud by day and fire by night","A rainbow","A bright star"],ans:1},
+      {q:"After crossing the sea, who led the women in singing and dancing to celebrate?",choices:["Zipporah","Deborah","Miriam","Rachel"],ans:2},
+    ]
+  }
+];
+
+/* ══════════════════════════════════════
+   GAME STATE
+══════════════════════════════════════ */
+let travelIdx=0, chapterIdx=0;
+let playerHp=100, playerMaxHp=100;
+let enemyHp=90, enemyMaxHp=90;
+let movePP=[], battling=false, totalScore=0;
+let chapterResults=[];
+let pendingMoveIdx=-1, questionBonus=0, answeredCorrect=false;
+
+/* ══════════════════════════════════════
+   TITLE SPRITES
+══════════════════════════════════════ */
+function drawTitleSprites(){
+  const div=document.getElementById('title-art');
+  const c1=document.createElement('canvas');c1.width=100;c1.height=120;c1.style.imageRendering='pixelated';c1.style.width='78px';c1.style.height='93px';
+  drawPharaoh(c1,100,100);
+  const vs=document.createElement('div');vs.style.cssText='font-size:1.1rem;color:var(--gold);text-shadow:3px 3px 0 var(--gold2);align-self:center;';vs.textContent='VS';
+  const c2=document.createElement('canvas');c2.width=90;c2.height=110;c2.style.imageRendering='pixelated';c2.style.width='70px';c2.style.height='85px';
+  drawMoses(c2,100,100);
+  div.appendChild(c1);div.appendChild(vs);div.appendChild(c2);
+}
+drawTitleSprites();
+
+/* ══════════════════════════════════════
+   START GAME
+══════════════════════════════════════ */
+function startGame(){
+  document.getElementById('title-screen').style.display='none';
+  showTravel(0);
+}
+
+/* ══════════════════════════════════════
+   TRAVEL SCREEN
+══════════════════════════════════════ */
+function showTravel(idx){
+  travelIdx=idx;
+  const ts=document.getElementById('travel-screen');
+  document.getElementById('game-screen').style.display='none';
+  ts.style.display='flex';ts.style.flexDirection='column';
+  const scene=TRAVEL_SCENES[idx];
+  document.getElementById('travel-title').textContent=scene.title;
+  document.getElementById('travel-story').textContent=scene.story;
+  document.getElementById('travel-fact').textContent=scene.fact;
+  document.getElementById('travel-btn').textContent='▶ GO TO BATTLE '+CHAPTERS[scene.battle].chapter;
+  setTimeout(()=>{
+    const canvas=document.getElementById('travel-canvas');
+    drawTravelScene(canvas,scene.sceneImg);
+  },100);
+}
+
+function travelContinue(){
+  const scene=TRAVEL_SCENES[travelIdx];
+  document.getElementById('travel-screen').style.display='none';
+  loadChapter(scene.battle);
+}
+
+/* ══════════════════════════════════════
+   LOAD CHAPTER
+══════════════════════════════════════ */
+function makeStars(){
+  const el=document.getElementById('px-stars');el.innerHTML='';
+  for(let i=0;i<40;i++){const s=document.createElement('div');s.className='px-star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*45+'%';s.style.opacity=0.3+Math.random()*.7;el.appendChild(s);}
+}
+
+function loadChapter(idx){
+  chapterIdx=idx;
+  const ch=CHAPTERS[idx];
+  playerHp=playerMaxHp=100;
+  enemyHp=enemyMaxHp=ch.enemyMaxHp;
+  movePP=ch.moves.map(m=>m.pp);
+
+  const gs=document.getElementById('game-screen');
+  gs.style.display='flex';gs.style.flexDirection='column';
+  document.getElementById('status-chapter').textContent=ch.chapter;
+  document.getElementById('enemy-name').textContent=ch.enemyName;
+  makeStars();
+  updateBars();
+  setupMoves();
+
+  const ec=document.getElementById('sprite-enemy'),pc=document.getElementById('sprite-player');
+  ec.style.width='80px';ec.style.height='96px';pc.style.width='72px';pc.style.height='88px';
+
+  enableMoves(false);
+  showBanner(ch.chapter,ch.title,ch.sub,()=>{
+    setDialogue(ch.taunt,()=>{
+      setTimeout(()=>{setDialogue('What will MOSES do?');enableMoves(true);},500);
+    });
+  });
+}
+
+function setupMoves(){
+  const ch=CHAPTERS[chapterIdx];
+  ch.moves.forEach((m,i)=>{
+    const btn=document.getElementById('move'+i);
+    btn.innerHTML=`${m.name} <span class="move-type type-${m.type}">${m.typeLabel}</span><br><span class="pp-text">PP ${movePP[i]}/${m.pp}</span><br><span style="font-size:.26rem;color:#806030;">❓ ANSWER Q for +DMG</span>`;
+    btn.disabled=false;
+  });
+}
+
+/* ══════════════════════════════════════
+   BANNER
+══════════════════════════════════════ */
+function showBanner(ch,title,sub,cb){
+  const b=document.getElementById('ch-banner');
+  document.getElementById('banner-title').textContent=ch+': '+title;
+  document.getElementById('banner-sub').textContent=sub;
+  b.classList.add('show');
+  setTimeout(()=>{b.classList.remove('show');setTimeout(cb,400);},2400);
+}
+
+/* ══════════════════════════════════════
+   DIALOGUE
+══════════════════════════════════════ */
+function setDialogue(text,cb){
+  const el=document.getElementById('dialogue-text');
+  el.innerHTML='';let i=0;
+  const cursor='<span class="d-cursor"></span>';
+  function type(){
+    if(i<=text.length){el.innerHTML=text.slice(0,i)+cursor;i++;setTimeout(type,24);}
+    else{if(cb)setTimeout(cb,350);}
+  }
+  type();
+}
+
+/* ══════════════════════════════════════
+   HP BARS
+══════════════════════════════════════ */
+function updateBars(){
+  const pr=Math.max(0,playerHp/playerMaxHp),er=Math.max(0,enemyHp/enemyMaxHp);
+  const pf=document.getElementById('player-hp-fill');
+  pf.style.width=(pr*100)+'%';pf.style.background=pr>.5?'var(--hp-green)':pr>.25?'var(--hp-yellow)':'var(--hp-red)';
+  const ef=document.getElementById('enemy-hp-fill');
+  ef.style.width=(er*100)+'%';ef.style.background=er>.5?'var(--hp-green)':er>.25?'var(--hp-yellow)':'var(--hp-red)';
+  document.getElementById('player-hp-nums').textContent=Math.max(0,playerHp)+'/'+playerMaxHp;
+  document.getElementById('enemy-hp-nums').textContent=Math.max(0,enemyHp)+'/'+enemyMaxHp;
+  drawPharaoh(document.getElementById('sprite-enemy'),enemyHp,enemyMaxHp);
+  drawMoses(document.getElementById('sprite-player'),playerHp,playerMaxHp);
+}
+
+function enableMoves(on){
+  battling=!on;
+  for(let i=0;i<4;i++) document.getElementById('move'+i).disabled=!on;
+}
+
+/* ══════════════════════════════════════
+   PARTICLES & FLASH
+══════════════════════════════════════ */
+function spawnParticle(x,y,txt,color){
+  const scene=document.getElementById('battle-scene');
+  const p=document.createElement('div');p.className='hit-p';
+  p.style.left=x+'px';p.style.top=y+'px';p.style.color=color;
+  p.textContent=txt;scene.appendChild(p);
+  setTimeout(()=>p.remove(),1000);
+}
+
+function flashPlague(type){
+  const ov=document.getElementById('plague-ov');
+  const colors={plague:'rgba(0,160,0,.35)',divine:'rgba(240,192,48,.4)',sea:'rgba(30,100,220,.45)',faith:'rgba(180,60,200,.35)'};
+  ov.style.background=colors[type]||'rgba(255,255,255,.3)';
+  ov.style.opacity='1';
+  setTimeout(()=>ov.style.opacity='0',400);
+}
+
+/* ══════════════════════════════════════
+   QUESTION SYSTEM
+══════════════════════════════════════ */
+function showQuestion(moveIdx, afterCb){
+  const ch=CHAPTERS[chapterIdx];
+  const pool=ch.questions;
+  const q=pool[Math.floor(Math.random()*pool.length)];
+  pendingMoveIdx=moveIdx;
+  questionBonus=0;
+  answeredCorrect=false;
+
+  document.getElementById('q-text').textContent=q.q;
+  const choicesEl=document.getElementById('q-choices');
+  choicesEl.innerHTML='';
+  document.getElementById('q-result').textContent='';
+  document.getElementById('q-continue').style.display='none';
+
+  q.choices.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    btn.className='q-btn';
+    btn.textContent=(i===0?'A':i===1?'B':i===2?'C':'D')+') '+c;
+    btn.onclick=()=>answerQuestion(i,q.ans,btn,afterCb);
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById('question-modal').style.display='flex';
+}
+
+function answerQuestion(chosen, correct, btn, afterCb){
+  // Disable all buttons
+  document.querySelectorAll('.q-btn').forEach(b=>b.disabled=true);
+  const allBtns=document.querySelectorAll('.q-btn');
+  allBtns[correct].classList.add('correct');
+
+  if(chosen===correct){
+    btn.classList.add('correct');
+    questionBonus=Math.floor(15+Math.random()*15);
+    answeredCorrect=true;
+    document.getElementById('q-result').innerHTML=`✅ CORRECT! <span class="q-dmg-bonus">+${questionBonus} BONUS DAMAGE!</span>`;
+    totalScore+=50;
+  } else {
+    btn.classList.add('wrong');
+    questionBonus=0;
+    document.getElementById('q-result').textContent='❌ Wrong! No bonus damage this time.';
+  }
+
+  const cont=document.getElementById('q-continue');
+  cont.style.display='inline-block';
+  cont._afterCb=afterCb;
+}
+
+function closeQuestion(){
+  document.getElementById('question-modal').style.display='none';
+  const cb=document.getElementById('q-continue')._afterCb;
+  if(cb) cb(questionBonus);
+}
+
+/* ══════════════════════════════════════
+   PLAYER MOVE
+══════════════════════════════════════ */
+function useMove(idx){
+  if(battling) return;
+  const ch=CHAPTERS[chapterIdx];
+  const move=ch.moves[idx];
+  if(movePP[idx]<=0){setDialogue('No PP left for '+move.name+'!');return;}
+  movePP[idx]--;
+
+  const btn=document.getElementById('move'+idx);
+  btn.innerHTML=`${move.name} <span class="move-type type-${move.type}">${move.typeLabel}</span><br><span class="pp-text">${movePP[idx]<=0?'<span style="color:#e02020">NO PP</span>':'PP '+movePP[idx]+'/'+move.pp}</span>`;
+
+  enableMoves(false);
+
+  // Show question FIRST, then attack
+  showQuestion(idx, (bonus)=>{
+    executePlayerAttack(move, bonus);
+  });
+}
+
+function executePlayerAttack(move, bonus){
+  flashPlague(move.type);
+  const pc=document.getElementById('sprite-player');
+  pc.classList.add('anim-atkR');
+  setTimeout(()=>pc.classList.remove('anim-atkR'),450);
+
+  const baseDmg=move.power+Math.floor(Math.random()*10)-3;
+  const totalDmg=baseDmg+bonus;
+  enemyHp=Math.max(0,enemyHp-totalDmg);
+
+  setTimeout(()=>{
+    const ec=document.getElementById('sprite-enemy');
+    ec.classList.add('anim-shakeL','anim-flash');
+    spawnParticle(50,40,'-'+baseDmg,'#ff4040');
+    if(bonus>0) spawnParticle(80,65,'+'+bonus+' BONUS!','#f0c030');
+    setTimeout(()=>ec.classList.remove('anim-shakeL','anim-flash'),520);
+    updateBars();
+    totalScore+=Math.floor(totalDmg*1.5);
+    document.getElementById('status-score').textContent='SCORE: '+totalScore;
+
+    let msg=`MOSES used ${move.name}!\n${move.desc}\n`;
+    msg+=bonus>0?`Base: ${baseDmg} + Bonus: ${bonus} = ${totalDmg} damage!`:`Dealt ${totalDmg} damage!`;
+
+    setDialogue(msg,()=>{
+      if(enemyHp<=0){winChapter();}
+      else{setTimeout(enemyTurn,700);}
+    });
+  },320);
+}
+
+/* ══════════════════════════════════════
+   ENEMY TURN
+══════════════════════════════════════ */
+function enemyTurn(){
+  const ch=CHAPTERS[chapterIdx];
+  const em=ch.eMoves[Math.floor(Math.random()*ch.eMoves.length)];
+  const dmg=em.power+Math.floor(Math.random()*10)-3;
+  playerHp=Math.max(0,playerHp-dmg);
+
+  const ec=document.getElementById('sprite-enemy');
+  ec.classList.add('anim-atkL');
+  setTimeout(()=>ec.classList.remove('anim-atkL'),450);
+
+  setTimeout(()=>{
+    const pc=document.getElementById('sprite-player');
+    pc.classList.add('anim-shakeR','anim-flash');
+    spawnParticle(520,125,'-'+dmg,'#ff8030');
+    setTimeout(()=>pc.classList.remove('anim-shakeR','anim-flash'),520);
+    updateBars();
+    setDialogue(`PHARAOH used ${em.name}!\n${em.desc}\nMoses took ${dmg} damage!`,()=>{
+      if(playerHp<=0){loseGame();}
+      else{enableMoves(true);setDialogue('What will MOSES do?');}
+    });
+  },320);
+}
+
+/* ══════════════════════════════════════
+   WIN / LOSE
+══════════════════════════════════════ */
+function winChapter(){
+  const ch=CHAPTERS[chapterIdx];
+  const ec=document.getElementById('sprite-enemy');
+  ec.classList.add('anim-faint');
+  chapterResults.push({chapter:ch.chapter,title:ch.title,won:true,fact:TRAVEL_SCENES[chapterIdx].fact});
+  totalScore+=300;
+  document.getElementById('status-score').textContent='SCORE: '+totalScore;
+
+  setDialogue('PHARAOH fainted!\n'+ch.title+' COMPLETE!\n+300 pts!',()=>{
+    setTimeout(()=>{
+      ec.classList.remove('anim-faint');
+      document.getElementById('game-screen').style.display='none';
+      if(chapterIdx<CHAPTERS.length-1){
+        showTravel(chapterIdx+1);
+      } else {
+        showEndScreen(true);
+      }
+    },1200);
+  });
+}
+
+function loseGame(){
+  const pc=document.getElementById('sprite-player');
+  pc.classList.add('anim-faint');
+  enableMoves(false);
+  chapterResults.push({chapter:CHAPTERS[chapterIdx].chapter,title:CHAPTERS[chapterIdx].title,won:false,fact:TRAVEL_SCENES[chapterIdx]?.fact||''});
+  setDialogue("MOSES fainted...\nBut God's plan cannot be stopped!\nThe Exodus will still succeed!",()=>{
+    setTimeout(()=>showEndScreen(false),1200);
+  });
+}
+
+/* ══════════════════════════════════════
+   END SCREEN
+══════════════════════════════════════ */
+function showEndScreen(won){
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('travel-screen').style.display='none';
+  const es=document.getElementById('end-screen');
+  es.style.display='flex';
+
+  document.getElementById('end-title').textContent=won
+    ?'★ EXODUS COMPLETE! ★\nTHE HEBREWS ARE FREE!'
+    :'✦ A SETBACK...\nBUT GOD PREVAILS!';
+  document.getElementById('end-title').style.color=won?'var(--gold)':'#f08040';
+
+  const rows=document.getElementById('score-rows');rows.innerHTML='';
+  CHAPTERS.forEach((ch,i)=>{
+    const r=document.createElement('div');r.className='score-row';
+    const res=chapterResults.find(x=>x.chapter===ch.chapter);
+    r.innerHTML=`<span>${ch.chapter}: ${ch.title}</span><span style="color:${res&&res.won?'#58d858':'#e82010'}">${res?(res.won?'★ WIN':'✗ LOSS'):'—'}</span>`;
+    rows.appendChild(r);
+  });
+  document.getElementById('score-total').textContent='TOTAL SCORE: '+totalScore;
+
+  const fl=document.getElementById('fact-list');fl.innerHTML='';
+  chapterResults.forEach(r=>{
+    if(r.fact){const d=document.createElement('div');d.className='fact-item';d.textContent=r.fact;fl.appendChild(d);}
+  });
+}
+</script>
+</body>
+</html>
